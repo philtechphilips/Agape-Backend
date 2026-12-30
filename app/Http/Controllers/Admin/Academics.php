@@ -92,7 +92,7 @@ class Academics extends Controller
             'teacher' => 'required',
         ]);
 
-        $class = ClassName::where('uuid', $id)->orWhere('id', $id)->first();
+        $class = ClassName::findByUuidOrId($id);
 
         if (!$class) {
             return response()->json(['message' => 'Class not found'], 404);
@@ -142,7 +142,7 @@ class Academics extends Controller
 
     public function DeleteSubject($id)
     {
-        $subject = Subject::where('uuid', $id)->orWhere('id', $id)->first();
+        $subject = Subject::findByUuidOrId($id);
         if (!$subject) {
             return response()->json(['message' => 'Subject not found'], 404);
         }
@@ -180,13 +180,13 @@ class Academics extends Controller
 
     public function ActivateSession($id)
     {
-        $session = Session::where('uuid', $id)->orWhere('id', $id)->first();
+        $session = Session::findByUuidOrId($id);
         if (!$session) {
             return response()->json(['message' => 'Session not found'], 404);
         }
 
-        // Deactivate all
-        Session::query()->update(['status' => 0]);
+        // Deactivate the others
+        Session::where('id', '!=', $session->id)->update(['status' => 0]);
 
         // Activate this one
         $session->update(['status' => 1]);
@@ -196,7 +196,7 @@ class Academics extends Controller
 
     public function DeleteSession($id)
     {
-        $session = Session::where('uuid', $id)->orWhere('id', $id)->first();
+        $session = Session::findByUuidOrId($id);
         if (!$session) {
             return response()->json(['message' => 'Session not found'], 404);
         }
@@ -212,7 +212,7 @@ class Academics extends Controller
 
     public function DeleteSection($id)
     {
-        $section = Section::where('uuid', $id)->orWhere('id', $id)->first();
+        $section = Section::findByUuidOrId($id);
         if (!$section) {
             return response()->json(['message' => 'Section not found'], 404);
         }
@@ -222,7 +222,7 @@ class Academics extends Controller
 
     public function DeleteClass($id)
     {
-        $class = ClassName::where('uuid', $id)->orWhere('id', $id)->first();
+        $class = ClassName::findByUuidOrId($id);
         if (!$class) {
             return response()->json(['message' => 'Class not found'], 404);
         }
@@ -240,8 +240,16 @@ class Academics extends Controller
                 return response()->json(['message' => 'Student not found!'], 400);
             }
 
+            $newClass = ClassName::find($studentDetails['new_class']);
+
+            if (!$newClass) {
+                return response()->json(['message' => 'Class not found!'], 400);
+            }
+
+            // Grading depends on the section, so it has to follow the class
             $student->update([
-                'class_name_id' => $studentDetails['new_class'],
+                'class_name_id' => $newClass->id,
+                'section' => $newClass->section,
             ]);
         }
         return response()->json(['message' => 'Student(s) promoted!'], 200);
