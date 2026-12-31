@@ -836,7 +836,7 @@ class Examination extends Controller
 
     public function FetchResult($stuId)
     {
-        $student = Student::where('uuid', $stuId)->orWhere('id', $stuId)->first();
+        $student = Student::findByUuidOrId($stuId);
         if ($student) {
             $stuId = $student->id;
         }
@@ -1179,7 +1179,7 @@ class Examination extends Controller
     public function GetReportCard(Request $request)
     {
         $stuId = $request->student;
-        $student = Student::where('uuid', $stuId)->orWhere('id', $stuId)->first();
+        $student = Student::findByUuidOrId($stuId);
         if ($student) {
             $stuId = $student->id;
         }
