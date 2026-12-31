@@ -94,16 +94,20 @@ class Profiles extends Controller
             'city' => 'required|string|max:225',
             'gender' => 'required',
             'dob' => 'required|string|max:225',
+            'country' => 'required|string|max:225',
+            'state' => 'required|string|max:225',
+            'lga' => 'required|string|max:225',
+            'religion' => 'required|string|max:225',
             'adNum' => 'required|string|max:225',
             'adDate' => 'required|string|max:225',
             'rollNumber' => 'required',
             'address' => 'required|string',
             'className' => 'required',
-            'section' => 'required',
+            'section' => 'bail|required|integer|exists:sections,id',
             'parent' => 'required',
         ]);
 
-        $student = Student::where('uuid', $id)->orWhere('id', $id)->first();
+        $student = Student::findByUuidOrId($id);
 
         if (!$student) {
             return response()->json(['message' => 'Student not found'], 404);
@@ -114,7 +118,6 @@ class Profiles extends Controller
             $user->update([
                 'name' => $request->surname . ' ' . $request->firstname . ' ' . $request->middlename,
                 'email' => $request->adNum,
-                'password' => Hash::make(strtolower($request->surname)),
             ]);
         }
 
@@ -125,6 +128,10 @@ class Profiles extends Controller
             'city' => $request->city,
             'gender' => $request->gender,
             'dob' => $request->dob,
+            'country' => $request->country,
+            'state' => $request->state,
+            'lga' => $request->lga,
+            'religion' => $request->religion,
             'adNum' => $request->adNum,
             'adDate' => $request->adDate,
             'rollNumber' => $request->rollNumber,
@@ -272,9 +279,7 @@ class Profiles extends Controller
 
     public function UpdateAStudentStatus($id, Request $request)
     {
-        $student = Student::with('className', 'section', 'parent')
-            ->where('id', '=', $id)
-            ->first();
+        $student = Student::findByUuidOrId($id)?->load('className', 'section', 'parent');
 
         if (!$student) {
             return response()->json([
@@ -476,7 +481,7 @@ class Profiles extends Controller
             'image' => 'required',
         ]);
 
-        $student = Student::find($id);
+        $student = Student::findByUuidOrId($id);
 
         if (!$student) {
             return response()->json(['message' => 'Student not found'], 404);
